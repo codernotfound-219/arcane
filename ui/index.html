@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';"
+  >
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arcane</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="../dist/renderer.js" defer></script>
+</head>
+<body>
+
+<!-- Icon sprite: stroke icons use currentColor; brand icons are placeholders for real page favicons -->
+<svg width="0" height="0" aria-hidden="true">
+  <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="i-forward" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-reload" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.9 1 6.700 2.700L21 8M21 3v5h-5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.500" fill="currentColor"/><path d="M8 11V7.500a4 4 0 0 1 8 0V11"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.500.5l3-3a5 5 0 0 0-7-7l-1.700 1.700M14 11a5 5 0 0 0-7.500-.5l-3 3a5 5 0 0 0 7 7l1.700-1.700"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.500 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.500"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></g></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.600"/><circle cx="12" cy="12" r="1.600"/><circle cx="19" cy="12" r="1.600"/></g></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+
+  <symbol id="f-spotify" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1ed760"/><path d="M5.500 9.200c4.200-1.200 9-.9 13 1.400M6.200 12.600c3.600-1 7.400-.7 10.600 1.200M7 15.800c2.800-.7 5.600-.5 8.100.9" stroke="#0a0c10" stroke-width="1.700" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="f-youtube" viewBox="0 0 24 24"><rect x="1" y="4.500" width="22" height="15" rx="4.500" fill="#f00"/><path d="M10 9l5.500 3-5.500 3z" fill="#fff"/></symbol>
+  <symbol id="f-google" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#fff"/><g fill="none" stroke-width="3.400"><path d="M5.500 12A6.500 6.500 0 0 1 12 5.500" stroke="#ea4335"/><path d="M12 5.500A6.500 6.500 0 0 1 18.500 12" stroke="#4285f4"/><path d="M18.500 12A6.500 6.500 0 0 1 12 18.500" stroke="#34a853"/><path d="M12 18.500A6.500 6.500 0 0 1 5.500 12" stroke="#fbbc05"/><path d="M12 12h6.500" stroke="#4285f4"/></g></symbol>
+  <symbol id="f-twitter" viewBox="0 0 24 24"><path fill="#1d9bf0" d="M23.950 4.570a10 10 0 0 1-2.820.78 4.960 4.960 0 0 0 2.160-2.720c-.95.560-2 .96-3.130 1.180a4.920 4.920 0 0 0-8.380 4.480C7.690 8.100 4.070 6.130 1.640 3.160a4.820 4.820 0 0 0-.67 2.480c0 1.710.87 3.210 2.190 4.100a4.900 4.900 0 0 1-2.230-.62v.06a4.920 4.920 0 0 0 3.950 4.830 5 5 0 0 1-2.210.08 4.940 4.940 0 0 0 4.600 3.420A9.870 9.870 0 0 1 0 19.540a14 14 0 0 0 7.560 2.210c9.050 0 14-7.500 14-13.990 0-.21 0-.42-.02-.63A10 10 0 0 0 24 4.590z"/></symbol>
+  <symbol id="f-apple" viewBox="0 0 24 24"><path fill="#a9aab6" d="M17.050 12.540c-.03-2.670 2.180-3.950 2.280-4.010-1.240-1.820-3.180-2.070-3.870-2.100-1.650-.17-3.220.97-4.060.97-.84 0-2.130-.95-3.500-.92-1.800.03-3.460 1.050-4.390 2.660-1.870 3.240-.48 8.040 1.340 10.670.89 1.290 1.950 2.730 3.340 2.680 1.340-.05 1.850-.87 3.470-.87 1.620 0 2.080.87 3.500.84 1.440-.03 2.360-1.310 3.240-2.600 1.020-1.490 1.440-2.930 1.470-3-.03-.01-2.820-1.080-2.850-4.290zM14.400 4.700c.74-.9 1.240-2.140 1.100-3.380-1.070.04-2.360.71-3.130 1.610-.69.79-1.290 2.060-1.130 3.270 1.190.09 2.400-.6 3.160-1.500z"/></symbol>
+  <symbol id="f-gmail" viewBox="0 0 24 24"><path fill="#4285f4" d="M2 7.500V18a1 1 0 0 0 1 1h3.500v-8.500z"/><path fill="#34a853" d="M22 7.500V18a1 1 0 0 1-1 1h-3.500v-8.500z"/><path fill="#ea4335" d="M6.500 6 12 10l5.500-4v4.500L12 14.500 6.500 10.500z"/><path fill="#fbbc05" d="M17.500 6l3-1.500c1-.5 1.500.3 1.500 1v2l-4.500 3z"/><path fill="#c5221f" d="M6.500 6 3.500 4.500c-1-.5-1.500.3-1.500 1v2l4.500 3z"/></symbol>
+  <symbol id="f-linkedin" viewBox="0 0 24 24"><rect width="24" height="24" rx="4" fill="#0a66c2"/><path fill="#fff" d="M6 10h2.500v8H6zM7.250 6a1.450 1.450 0 1 1 0 2.900 1.450 1.450 0 0 1 0-2.900zM10.500 10h2.400v1.100c.4-.7 1.300-1.300 2.600-1.300 2.500 0 3 1.600 3 3.700V18h-2.500v-3.900c0-.9 0-2-1.300-2s-1.500 1-1.500 2V18h-2.500z"/></symbol>
+  <symbol id="f-figma" viewBox="0 0 24 24"><path fill="#f24e1e" d="M8 2h4v6H8a3 3 0 0 1 0-6z"/><path fill="#ff7262" d="M12 2h4a3 3 0 0 1 0 6h-4z"/><path fill="#a259ff" d="M8 8h4v6H8a3 3 0 0 1 0-6z"/><circle cx="15" cy="11" r="3" fill="#1abcfe"/><path fill="#0acf83" d="M8 14h4v3a3 3 0 1 1-4-2.800z"/></symbol>
+</svg>
+
+<div class="window">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" aria-label="Browser sidebar">
+
+    <header class="toolbar">
+      <div class="traffic">
+        <button
+          class="traffic-btn traffic-close"
+          type="button"
+          aria-label="Close window"
+          data-action="close"
+        ></button>
+        <button
+          class="traffic-btn traffic-minimize"
+          type="button"
+          aria-label="Minimize window"
+          data-action="minimize"
+        ></button>
+        <button
+          class="traffic-btn traffic-fullscreen"
+          type="button"
+          aria-label="Toggle fullscreen"
+          data-action="fullscreen"
+        ></button>
+      </div>
+      <button class="icon-btn" aria-label="Toggle sidebar"><svg class="ico"><use href="#i-sidebar"/></svg></button>
+      <span class="spacer"></span>
+      <button class="icon-btn" aria-label="Back"><svg class="ico"><use href="#i-back"/></svg></button>
+      <button class="icon-btn" aria-label="Forward"><svg class="ico"><use href="#i-forward"/></svg></button>
+      <button class="icon-btn" aria-label="Reload"><svg class="ico"><use href="#i-reload"/></svg></button>
+    </header>
+
+    <form class="omnibox" role="search">
+      <svg class="ico ico-sm"><use href="#i-lock"/></svg>
+      <input type="text" value="Figma.com" aria-label="Address">
+      <button type="button" class="icon-btn icon-btn-sm" aria-label="Copy link"><svg class="ico"><use href="#i-link"/></svg></button>
+      <button type="button" class="icon-btn icon-btn-sm" aria-label="Capture page"><svg class="ico"><use href="#i-camera"/></svg></button>
+    </form>
+
+    <nav class="pinned" aria-label="Pinned tabs">
+      <button class="pin" aria-label="Spotify"><svg class="fav"><use href="#f-spotify"/></svg></button>
+      <button class="pin is-selected" aria-label="YouTube"><svg class="fav"><use href="#f-youtube"/></svg></button>
+      <button class="pin" aria-label="Google"><svg class="fav"><use href="#f-google"/></svg></button>
+      <button class="pin" aria-label="Twitter"><svg class="fav"><use href="#f-twitter"/></svg></button>
+      <button class="pin" aria-label="Apple"><svg class="fav"><use href="#f-apple"/></svg></button>
+    </nav>
+
+    <section class="space">
+      <h2 class="space-label"><svg class="ico ico-xs"><use href="#i-grid"/></svg>Design/ Freelance</h2>
+
+      <ul class="tabs" role="tablist">
+        <li class="tab">
+          <button class="tab-main" role="tab"><svg class="fav"><use href="#f-gmail"/></svg><span class="tab-title">Gmail</span></button>
+          <div class="tab-actions"><button aria-label="Tab options"><svg class="ico"><use href="#i-more"/></svg></button><button aria-label="Close tab"><svg class="ico"><use href="#i-close"/></svg></button></div>
+        </li>
+        <li class="tab">
+          <button class="tab-main" role="tab"><svg class="fav"><use href="#f-twitter"/></svg><span class="tab-title">Twitter</span></button>
+          <div class="tab-actions"><button aria-label="Tab options"><svg class="ico"><use href="#i-more"/></svg></button><button aria-label="Close tab"><svg class="ico"><use href="#i-close"/></svg></button></div>
+        </li>
+        <li class="tab">
+          <button class="tab-main" role="tab"><svg class="fav"><use href="#f-linkedin"/></svg><span class="tab-title">/ Notifications</span></button>
+          <div class="tab-actions"><button aria-label="Tab options"><svg class="ico"><use href="#i-more"/></svg></button><button aria-label="Close tab"><svg class="ico"><use href="#i-close"/></svg></button></div>
+        </li>
+        <li class="tab">
+          <button class="tab-main" role="tab"><svg class="fav"><use href="#f-figma"/></svg><span class="tab-title">Figma</span></button>
+          <div class="tab-actions"><button aria-label="Tab options"><svg class="ico"><use href="#i-more"/></svg></button><button aria-label="Close tab"><svg class="ico"><use href="#i-close"/></svg></button></div>
+        </li>
+        <li class="tab is-active">
+          <button class="tab-main" role="tab" aria-selected="true"><svg class="fav"><use href="#f-spotify"/></svg><span class="tab-title">Work playlist</span></button>
+          <div class="tab-actions"><button aria-label="Tab options"><svg class="ico"><use href="#i-more"/></svg></button><button aria-label="Close tab"><svg class="ico"><use href="#i-close"/></svg></button></div>
+        </li>
+      </ul>
+    </section>
+
+    <div class="temporal-sidebar">
+      <div class="clear-row"><hr><button class="text-btn">Clear</button></div>
+      <button class="new-tab"><svg class="ico"><use href="#i-plus"/></svg>New Tab</button>
+    </div>
+
+    <footer class="sidebar-foot">
+    </footer>
+  </aside>
+
+  <!-- ============ WEB CONTENT ============ -->
+  <main class="viewport" id="webview">
+    <p class="viewport-empty">Web content renders here</p>
+  </main>
+
+</div>
+</body>
+</html>

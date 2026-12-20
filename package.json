@@ -1,0 +1,29 @@
+{
+  "name": "arcane",
+  "version": "1.0.0",
+  "description": "A keyboard-first desktop browser created to replace the dying Arc.",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.renderer.json",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codernotfound-219/arcane.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/codernotfound-219/arcane/issues"
+  },
+  "homepage": "https://github.com/codernotfound-219/arcane#readme",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "electron": "^45.8.2",
+    "typescript": "^7.1.2"
+  }
+}
