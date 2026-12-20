@@ -13,7 +13,7 @@ trafficContainer?.addEventListener("click", (event) => {
   const btn = target.closest("button[data-action]");
   if (!(btn instanceof HTMLButtonElement)) return;
   if (!trafficContainer.contains(btn)) return;
-  
+
   const action = btn.dataset.action;
   switch (action) {
     case "close":
@@ -23,7 +23,7 @@ trafficContainer?.addEventListener("click", (event) => {
     case "minimize":
       actions.minimize();
       break;
-    
+
     case "fullscreen":
       actions.fullscreen();
       break;
