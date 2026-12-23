@@ -17,4 +17,13 @@ contextBridge.exposeInMainWorld('arcaneWindow', {
     console.log('[preload] Fullscreen requested');
     ipcRenderer.send('window:toggle-fullscreen');
   },
+
+  reportViewportBounds: (bounds: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  }) => {
+    ipcRenderer.send('window:report-viewport-bounds', bounds);
+  },
 });

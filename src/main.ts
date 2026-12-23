@@ -1,5 +1,33 @@
-import { app, BaseWindow, WebContentsView, ipcMain, IpcMainEvent } from 'electron';
+import {
+  app,
+  BaseWindow,
+  WebContentsView,
+  ipcMain,
+  type IpcMainEvent,
+  type Rectangle
+} from 'electron';
+
 import { join } from 'node:path';
+import BrowserController from './browser-controller';
+
+function isRectangle(value: unknown): value is Rectangle {
+  if (typeof value !== 'object' || value === null) return false;
+
+  const bounds = value as Record<string, unknown>;
+
+  return (
+    typeof bounds.x === 'number' &&
+    Number.isFinite(bounds.x) &&
+    typeof bounds.y === 'number' &&
+    Number.isFinite(bounds.y) &&
+    typeof bounds.width === 'number' &&
+    Number.isFinite(bounds.width) &&
+    bounds.width > 0 &&
+    typeof bounds.height === 'number' &&
+    Number.isFinite(bounds.height) &&
+    bounds.height > 0
+  );
+}
 
 function createMainWindow(): void {
   const window = new BaseWindow({
@@ -11,6 +39,9 @@ function createMainWindow(): void {
     backgroundColor: '#090b0f',
     ...(process.platform === 'darwin' ? { titleBarStyle: 'hidden' as const } : {}),
   });
+
+  const browserController = new BrowserController(window);
+  let initialTabCreated = false;
 
   if (process.platform === 'darwin') {
     window.setWindowButtonVisibility(false);
@@ -59,15 +90,31 @@ function createMainWindow(): void {
     if (!isTrustedUI(event)) return;
     window.setFullScreen(!window.isFullScreen());
   };
+  const handleReportViewportBounds = (event: IpcMainEvent, bounds: unknown): void => {
+    if (!isTrustedUI(event)) return;
+    if (!isRectangle(bounds)) {
+      console.warn('Invalid viewport bounds received');
+      return;
+    }
+
+    browserController.updateViewportBounds(bounds);
+    if (!initialTabCreated) {
+      const id = browserController.createTab('https://google.com');
+      initialTabCreated = id !== null;
+    }
+  };
 
   ipcMain.on('window:close', handleClose);
   ipcMain.on('window:minimize', handleMinimize);
   ipcMain.on('window:toggle-fullscreen', handleToggleFullscreen);
+  ipcMain.on('window:report-viewport-bounds', handleReportViewportBounds);
 
   window.on('closed', () => {
     ipcMain.removeListener('window:close', handleClose);
     ipcMain.removeListener('window:minimize', handleMinimize);
     ipcMain.removeListener('window:toggle-fullscreen', handleToggleFullscreen);
+    ipcMain.removeListener('window:report-viewport-bounds', handleReportViewportBounds);
+    browserController.destroy();
     sidebar.webContents.close();
   })
 

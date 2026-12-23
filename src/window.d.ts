@@ -6,6 +6,12 @@ declare global {
       close: () => void;
       minimize: () => void;
       toggleFullscreen: () => void;
+      reportViewportBounds: (bounds: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+      }) => void;
     };
   }
 }

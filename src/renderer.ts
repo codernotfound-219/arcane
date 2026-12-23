@@ -29,3 +29,21 @@ trafficContainer?.addEventListener("click", (event) => {
       break;
   }
 });
+
+const viewport = document.querySelector<HTMLElement>('.viewport');
+
+if (viewport) {
+  const reportViewportBounds = () => {
+    const rect = viewport.getBoundingClientRect();
+    window.arcaneWindow.reportViewportBounds({
+      x: rect.x,
+      y: rect.y,
+      width: rect.width,
+      height: rect.height
+    });
+  };
+    
+  const observer = new ResizeObserver(reportViewportBounds);
+  observer.observe(viewport);
+  reportViewportBounds();
+}
