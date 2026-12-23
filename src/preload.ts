@@ -26,4 +26,8 @@ contextBridge.exposeInMainWorld('arcaneWindow', {
   }) => {
     ipcRenderer.send('window:report-viewport-bounds', bounds);
   },
+
+  createTab: (): Promise<number | null> => {
+    return ipcRenderer.invoke('browser:create-tab');
+  },
 });

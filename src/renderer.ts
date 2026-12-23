@@ -42,8 +42,23 @@ if (viewport) {
       height: rect.height
     });
   };
-    
+
   const observer = new ResizeObserver(reportViewportBounds);
   observer.observe(viewport);
   reportViewportBounds();
 }
+
+const newTabButton = document.querySelector<HTMLButtonElement>('.new-tab');
+
+newTabButton?.addEventListener('click', async () => {
+  try {
+    const id = await window.arcaneWindow.createTab();
+    if (id === null) {
+      console.warn('Failed to create tab');
+      return;
+    }
+    console.log(`CREATED_TAB: ${id}`);
+  } catch (error) {
+    console.error('Failed to create tab: ', error);
+  }
+});

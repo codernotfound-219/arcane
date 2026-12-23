@@ -4,6 +4,7 @@ import {
   WebContentsView,
   ipcMain,
   type IpcMainEvent,
+  type IpcMainInvokeEvent,
   type Rectangle
 } from 'electron';
 
@@ -71,7 +72,7 @@ function createMainWindow(): void {
   updateBounds();
   window.on('resize', updateBounds);
 
-  const isTrustedUI = (event: IpcMainEvent): boolean => {
+  const isTrustedUI = (event: IpcMainEvent | IpcMainInvokeEvent): boolean => {
     return (
       event.sender === sidebar.webContents &&
       event.senderFrame === event.sender.mainFrame
@@ -103,17 +104,23 @@ function createMainWindow(): void {
       initialTabCreated = id !== null;
     }
   };
+  const handleCreateTab = (event: IpcMainInvokeEvent): number | null => {
+    if (!isTrustedUI(event)) return null;
+    return browserController.createTab('https://github.com');
+  }
 
   ipcMain.on('window:close', handleClose);
   ipcMain.on('window:minimize', handleMinimize);
   ipcMain.on('window:toggle-fullscreen', handleToggleFullscreen);
   ipcMain.on('window:report-viewport-bounds', handleReportViewportBounds);
+  ipcMain.handle('browser:create-tab', handleCreateTab);
 
   window.on('closed', () => {
     ipcMain.removeListener('window:close', handleClose);
     ipcMain.removeListener('window:minimize', handleMinimize);
     ipcMain.removeListener('window:toggle-fullscreen', handleToggleFullscreen);
     ipcMain.removeListener('window:report-viewport-bounds', handleReportViewportBounds);
+    ipcMain.removeHandler('browser:create-tab');
     browserController.destroy();
     sidebar.webContents.close();
   })
