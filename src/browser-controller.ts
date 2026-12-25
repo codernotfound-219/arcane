@@ -1,5 +1,6 @@
 import { BaseWindow, type Rectangle} from 'electron'
 import Tab from './Tab'
+import type { TabInfo } from './shared/tab-info'
 
 export default class BrowserController {
   private tabs: Tab[] = []
@@ -74,6 +75,18 @@ export default class BrowserController {
     if (nextTab) {
       this.switchTab(nextTab.getId())
     }
+  }
+
+  getTabList(): TabInfo[] {
+    return this.tabs.map(tab => {
+      const id = tab.getId()
+      return {
+        id,
+        title: tab.title,
+        url: tab.url,
+        active: id === this.activeTabId
+      }
+    });
   }
 
   destroy(): void {

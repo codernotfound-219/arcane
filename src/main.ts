@@ -10,6 +10,7 @@ import {
 
 import { join } from 'node:path';
 import BrowserController from './browser-controller';
+import type { TabInfo } from './shared/tab-info';
 
 function isRectangle(value: unknown): value is Rectangle {
   if (typeof value !== 'object' || value === null) return false;
@@ -108,12 +109,17 @@ function createMainWindow(): void {
     if (!isTrustedUI(event)) return null;
     return browserController.createTab('https://github.com');
   }
+  const handleGetTabList = (event: IpcMainInvokeEvent): TabInfo[] | null => {
+    if (!isTrustedUI(event)) return null;
+    return browserController.getTabList();
+  }
 
   ipcMain.on('window:close', handleClose);
   ipcMain.on('window:minimize', handleMinimize);
   ipcMain.on('window:toggle-fullscreen', handleToggleFullscreen);
   ipcMain.on('window:report-viewport-bounds', handleReportViewportBounds);
   ipcMain.handle('browser:create-tab', handleCreateTab);
+  ipcMain.handle('browser:get-tab-list', handleGetTabList);
 
   window.on('closed', () => {
     ipcMain.removeListener('window:close', handleClose);
@@ -121,12 +127,16 @@ function createMainWindow(): void {
     ipcMain.removeListener('window:toggle-fullscreen', handleToggleFullscreen);
     ipcMain.removeListener('window:report-viewport-bounds', handleReportViewportBounds);
     ipcMain.removeHandler('browser:create-tab');
+    ipcMain.removeHandler('browser:get-tab-list');
     browserController.destroy();
     sidebar.webContents.close();
   })
 
   void sidebar.webContents
     .loadFile(join(__dirname, '..', 'ui', 'index.html'))
+    .then(() => {
+      sidebar.webContents.openDevTools({ mode: 'detach' });
+    })
     .catch((error: unknown) => {
       console.error('Failed to load Sidebar: ', error);
     })

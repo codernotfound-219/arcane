@@ -62,3 +62,20 @@ newTabButton?.addEventListener('click', async () => {
     console.error('Failed to create tab: ', error);
   }
 });
+
+const renderTabs = (tabs: ArcaneTabInfo[]): void => {
+  console.log("[RENDERER] Tabs:", tabs);
+};
+
+window.arcaneWindow
+  .getTabList()
+  .then((tabs) => {
+    if (tabs === null) {
+      console.warn("Could not retrieve tabs");
+      return;
+    }
+    renderTabs(tabs);
+  })
+  .catch((error) => {
+    console.error("Failed to retrieve tabs:", error);
+  });

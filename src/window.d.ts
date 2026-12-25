@@ -1,6 +1,9 @@
+import type { TabInfo } from './shared/tab-info';
 export {};
 
 declare global {
+  type ArcaneTabInfo = import('./shared/tab-info').TabInfo;
+
   interface Window {
     arcaneWindow: {
       close: () => void;
@@ -13,6 +16,7 @@ declare global {
         height: number;
       }) => void;
       createTab: () => Promise<number | null>;
+      getTabList: () => Promise<ArcaneTabInfo[] | null>;
     };
   }
 }

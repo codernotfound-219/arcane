@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
+import type { TabInfo } from './shared/tab-info';
 
 console.log('[preload] Loaded');
 
@@ -29,5 +30,9 @@ contextBridge.exposeInMainWorld('arcaneWindow', {
 
   createTab: (): Promise<number | null> => {
     return ipcRenderer.invoke('browser:create-tab');
+  },
+
+  getTabList: (): Promise<TabInfo[] | null> => {
+    return ipcRenderer.invoke('browser:get-tab-list');
   },
 });
