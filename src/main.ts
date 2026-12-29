@@ -83,6 +83,13 @@ function createMainWindow(): void {
       event.senderFrame === event.sender.mainFrame
     );
   };
+  const isTabId = (value: unknown): value is number => {
+    return (
+      typeof value === 'number' &&
+      Number.isSafeInteger(value) &&
+      value >= 0
+    );
+  };
 
   const handleClose = (event: IpcMainEvent): void => {
     if (!isTrustedUI(event)) return;
@@ -118,6 +125,18 @@ function createMainWindow(): void {
     if (id !== null) { publishTabList(); }
     return id;
   }
+  const handleSwitchTab = (event: IpcMainInvokeEvent, id: unknown): boolean => {
+    if (!isTrustedUI(event) || !isTabId(id)) return false;
+    const switched = browserController.switchTab(id);
+    if (switched) { publishTabList(); }
+    return switched;
+  }
+  const handleCloseTab = (event: IpcMainInvokeEvent, id: unknown): boolean => {
+    if (!isTrustedUI(event) || !isTabId(id)) return false;
+    const closed = browserController.closeTab(id);
+    if (closed) { publishTabList(); }
+    return closed;
+  }
   const handleGetTabList = (event: IpcMainInvokeEvent): TabInfo[] | null => {
     if (!isTrustedUI(event)) return null;
     return browserController.getTabList();
@@ -128,6 +147,8 @@ function createMainWindow(): void {
   ipcMain.on('window:toggle-fullscreen', handleToggleFullscreen);
   ipcMain.on('window:report-viewport-bounds', handleReportViewportBounds);
   ipcMain.handle('browser:create-tab', handleCreateTab);
+  ipcMain.handle('browser:switch-tab', handleSwitchTab);
+  ipcMain.handle('browser:close-tab', handleCloseTab);
   ipcMain.handle('browser:get-tab-list', handleGetTabList);
 
   window.on('closed', () => {
@@ -136,6 +157,8 @@ function createMainWindow(): void {
     ipcMain.removeListener('window:toggle-fullscreen', handleToggleFullscreen);
     ipcMain.removeListener('window:report-viewport-bounds', handleReportViewportBounds);
     ipcMain.removeHandler('browser:create-tab');
+    ipcMain.removeHandler('browser:switch-tab');
+    ipcMain.removeHandler('browser:close-tab');
     ipcMain.removeHandler('browser:get-tab-list');
     browserController.destroy();
     sidebar.webContents.close();

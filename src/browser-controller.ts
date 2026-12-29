@@ -20,17 +20,17 @@ export default class BrowserController {
     activeTab?.resize(this.viewportBounds)
   }
 
-  switchTab(idx: number): void {
+  switchTab(id: number): boolean {
     const bounds = this.viewportBounds;
     if (bounds === null) { 
       console.warn('Viewport Bounds not received yet')
-      return;
+      return false
     }
 
     const switchToTab = this.tabs.find(
-      tab => tab.getId() === idx
+      tab => tab.getId() === id
     )
-    if (!switchToTab || this.activeTabId === idx) return
+    if (!switchToTab || this.activeTabId === id) return false
     if (this.activeTabId !== null) {
       const currentTab = this.tabs.find(
         tab => tab.getId() === this.activeTabId
@@ -40,7 +40,8 @@ export default class BrowserController {
 
     switchToTab.resize(bounds)
     switchToTab.activate()
-    this.activeTabId = idx
+    this.activeTabId = id
+    return true
   }
 
   createTab(url: string): number | null {
@@ -58,16 +59,16 @@ export default class BrowserController {
     return id
   }
 
-  closeTab(idx: number): void {
+  closeTab(id: number): boolean {
     const index = this.tabs.findIndex(
-      tab => tab.getId() === idx
+      tab => tab.getId() === id
     )
-    if (index === -1) return
+    if (index === -1) return false
     
-    const closingActiveTab = this.activeTabId === idx
+    const closingActiveTab = this.activeTabId === id
     this.tabs[index].destroy()
     this.tabs.splice(index, 1)
-    if (!closingActiveTab) return
+    if (!closingActiveTab) return true
 
     this.activeTabId = null
     const nextIndex = Math.min(index, this.tabs.length - 1)
@@ -75,6 +76,7 @@ export default class BrowserController {
     if (nextTab) {
       this.switchTab(nextTab.getId())
     }
+    return true
   }
 
   getTabList(): TabInfo[] {

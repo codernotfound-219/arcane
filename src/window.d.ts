@@ -16,6 +16,8 @@ declare global {
         height: number;
       }) => void;
       createTab: () => Promise<number | null>;
+      switchTab: (id: number) => Promise<boolean>;
+      closeTab: (id: number) => Promise<boolean>;
       getTabList: () => Promise<ArcaneTabInfo[] | null>;
       onUpdateTabs: (callback: (tabs: ArcaneTabInfo[]) => void) => () => void;
     };

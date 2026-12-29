@@ -32,6 +32,14 @@ contextBridge.exposeInMainWorld('arcaneWindow', {
     return ipcRenderer.invoke('browser:create-tab');
   },
 
+  switchTab: (id: number): Promise<boolean> => {
+    return ipcRenderer.invoke('browser:switch-tab', id);
+  },
+
+  closeTab: (id: number): Promise<boolean> => {
+    return ipcRenderer.invoke('browser:close-tab', id);
+  },
+
   getTabList: (): Promise<TabInfo[] | null> => {
     return ipcRenderer.invoke('browser:get-tab-list');
   },
