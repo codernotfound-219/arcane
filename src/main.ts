@@ -57,8 +57,12 @@ function createMainWindow(): void {
       sandbox: true
     },
   });
-
   window.contentView.addChildView(sidebar);
+  
+  const publishTabList = (): void => {
+    if (sidebar.webContents.isDestroyed()) return;
+    sidebar.webContents.send('browser:update-tabs', browserController.getTabList());
+  }
 
   const updateBounds = () => {
     const [width, height] = window.getContentSize();
@@ -102,12 +106,17 @@ function createMainWindow(): void {
     browserController.updateViewportBounds(bounds);
     if (!initialTabCreated) {
       const id = browserController.createTab('https://google.com');
-      initialTabCreated = id !== null;
+      if (id !== null) {
+        initialTabCreated = true;
+        publishTabList();
+      }
     }
   };
   const handleCreateTab = (event: IpcMainInvokeEvent): number | null => {
     if (!isTrustedUI(event)) return null;
-    return browserController.createTab('https://github.com');
+    const id = browserController.createTab('https://github.com');
+    if (id !== null) { publishTabList(); }
+    return id;
   }
   const handleGetTabList = (event: IpcMainInvokeEvent): TabInfo[] | null => {
     if (!isTrustedUI(event)) return null;

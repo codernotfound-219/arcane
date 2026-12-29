@@ -17,6 +17,7 @@ declare global {
       }) => void;
       createTab: () => Promise<number | null>;
       getTabList: () => Promise<ArcaneTabInfo[] | null>;
+      onUpdateTabs: (callback: (tabs: ArcaneTabInfo[]) => void) => () => void;
     };
   }
 }

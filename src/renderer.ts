@@ -67,6 +67,7 @@ const renderTabs = (tabs: ArcaneTabInfo[]): void => {
   console.log("[RENDERER] Tabs:", tabs);
 };
 
+const unsubscribeTabUpdates = window.arcaneWindow.onUpdateTabs(renderTabs);
 window.arcaneWindow
   .getTabList()
   .then((tabs) => {
