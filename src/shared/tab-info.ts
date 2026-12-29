@@ -3,4 +3,5 @@ export interface TabInfo {
   readonly title: string;
   readonly url: string;
   readonly active: boolean;
+  readonly favicon: string | null;
 }

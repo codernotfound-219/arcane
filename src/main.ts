@@ -42,7 +42,6 @@ function createMainWindow(): void {
     ...(process.platform === 'darwin' ? { titleBarStyle: 'hidden' as const } : {}),
   });
 
-  const browserController = new BrowserController(window);
   let initialTabCreated = false;
 
   if (process.platform === 'darwin') {
@@ -59,6 +58,12 @@ function createMainWindow(): void {
   });
   window.contentView.addChildView(sidebar);
   
+  const sendTabList = (tabs: TabInfo[]): void => {
+    if (sidebar.webContents.isDestroyed()) return;
+    sidebar.webContents.send('browser:update-tabs', tabs);
+  }
+  const browserController = new BrowserController(window, sendTabList);
+
   const publishTabList = (): void => {
     if (sidebar.webContents.isDestroyed()) return;
     sidebar.webContents.send('browser:update-tabs', browserController.getTabList());

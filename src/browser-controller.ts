@@ -8,7 +8,14 @@ export default class BrowserController {
   private nextTabId = 0
   private viewportBounds: Rectangle | null = null
 
-  constructor(private readonly window: BaseWindow) {}
+  constructor(
+    private readonly window: BaseWindow,
+    private readonly onTabsChanged: (tabs: TabInfo[]) => void
+  ) {}
+
+  private notifyTabsChanged(): void {
+    this.onTabsChanged(this.getTabList());
+  }
 
   updateViewportBounds(bounds: Rectangle): void {
     this.viewportBounds = {...bounds}
@@ -51,7 +58,7 @@ export default class BrowserController {
       return null;
     }
     const id = this.nextTabId
-    const tab = new Tab(id, url, this.window, bounds)
+    const tab = new Tab(id, url, this.window, bounds, () => this.notifyTabsChanged())
     this.tabs.push(tab)
     this.nextTabId++
     this.switchTab(id)
@@ -86,7 +93,8 @@ export default class BrowserController {
         id,
         title: tab.title,
         url: tab.url,
-        active: id === this.activeTabId
+        active: id === this.activeTabId,
+        favicon: tab.favicon
       }
     });
   }

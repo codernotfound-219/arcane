@@ -1,4 +1,4 @@
-import { BaseWindow, WebContentsView, type Rectangle, type WebContents} from 'electron'
+import { BaseWindow, WebContentsView, type Rectangle, type WebContents } from 'electron'
 
 export default class Tab {
   private readonly id: number
@@ -9,7 +9,13 @@ export default class Tab {
   private readonly tabView: WebContentsView
   private readonly contents: WebContents
 
-  constructor(id: number, url: string, window: BaseWindow, bounds: Rectangle) {
+  constructor(
+    id: number,
+    url: string,
+    window: BaseWindow,
+    bounds: Rectangle,
+    onTabUpdated: () => void
+  ) {
     this.id = id
     this.url = url
     this.title = url
@@ -28,6 +34,33 @@ export default class Tab {
     this.tabView.setVisible(false)
     this.window.contentView.addChildView(this.tabView)
 
+    const updateURL = (url: string): void => {
+      if (this.url === url) return;
+      this.url = url;
+      onTabUpdated();
+      console.log(`TAB_URL_UPDATED ${id}: ${url}`);
+    }
+
+    this.contents.on('page-title-updated', (_event, title) => {
+      this.title = title;
+      onTabUpdated();
+      console.log(`TAB_TITLE_UPDATED ${id}: ${title}`);
+    })
+    this.contents.on('page-favicon-updated', (_event, favicons) => {
+      const favicon = favicons[0] ?? null;
+      if (this.favicon == favicon) return;
+      this.favicon = favicon;
+      onTabUpdated();
+      console.log(`TAB_FAVICON_UPDATED ${id}: ${favicon}`);
+    })
+    this.contents.on('did-navigate', (_event, url) => {
+      updateURL(url);
+    })
+    this.contents.on('did-navigate-in-page', (_event, url, isMainFrame) => {
+      if (!isMainFrame) return;
+      updateURL(url);
+    })
+
     this.contents.loadURL(url)
       .then(() => {
         console.log(`TAB_LOADED ${id}`)
@@ -35,6 +68,7 @@ export default class Tab {
       .catch((err: unknown) => {
         console.error(`TAB_FAILED ${id}`, err)
       })
+
   }
 
   resize(bounds: Rectangle): void {

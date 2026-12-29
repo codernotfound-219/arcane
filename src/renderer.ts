@@ -82,6 +82,20 @@ const renderTabs = (tabs: ArcaneTabInfo[]): void => {
     title.className = "tab-title";
     title.textContent = tab.title || tab.url || "Untitled";
 
+    if (tab.favicon){
+      const favicon = document.createElement("img");
+      favicon.className = "fav";
+      favicon.alt = "";
+      favicon.referrerPolicy = "no-referrer";
+      favicon.src = tab.favicon;
+      
+      favicon.addEventListener("error", () => {
+        favicon.remove();
+      }, { once: true });
+      
+      mainButton.appendChild(favicon);
+    }
+
     mainButton.appendChild(title);
 
     const actions = document.createElement("div");
