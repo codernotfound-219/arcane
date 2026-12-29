@@ -63,11 +63,79 @@ newTabButton?.addEventListener('click', async () => {
   }
 });
 
+const tabsContainer = document.querySelector<HTMLUListElement>(".tabs");
 const renderTabs = (tabs: ArcaneTabInfo[]): void => {
-  console.log("[RENDERER] Tabs:", tabs);
+  if (!tabsContainer) return;
+  const fragment = document.createDocumentFragment();
+  
+  for (const tab of tabs) {
+    const tabElement = document.createElement("li");
+    tabElement.className = tab.active? "tab is-active" : "tab";
+    
+    const mainButton = document.createElement("button");
+    mainButton.type = "button";
+    mainButton.className = "tab-main";
+    mainButton.dataset.action = "switch";
+    mainButton.dataset.tabId = String(tab.id);
+    mainButton.title = tab.url;
+    const title = document.createElement("span");
+    title.className = "tab-title";
+    title.textContent = tab.title || tab.url || "Untitled";
+
+    mainButton.appendChild(title);
+
+    const actions = document.createElement("div");
+    actions.className = "tab-actions";
+
+    const closeButton = document.createElement("button");
+    closeButton.type = "button";
+    closeButton.dataset.action = "close";
+    closeButton.dataset.tabId = String(tab.id);
+    closeButton.setAttribute(
+      "aria-label",
+      `Close ${tab.title || "tab"}`
+    );
+    closeButton.textContent = "×";
+
+    actions.appendChild(closeButton);
+
+    tabElement.append(mainButton, actions);
+    fragment.appendChild(tabElement);
+  }
+
+  tabsContainer.replaceChildren(fragment);
 };
 
-const unsubscribeTabUpdates = window.arcaneWindow.onUpdateTabs(renderTabs);
+tabsContainer?.addEventListener("click", async (event) => {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+
+  const button = target.closest<HTMLButtonElement>(
+    "button[data-action][data-tab-id]"
+  );
+  if (!button || !tabsContainer.contains(button)) return;
+
+  const id = Number(button.dataset.tabId);
+  if (!Number.isSafeInteger(id) || id < 0) return;
+
+  try {
+    switch (button.dataset.action) {
+      case "switch": {
+        await window.arcaneWindow.switchTab(id);
+        break;
+      }
+      case "close": {
+        await window.arcaneWindow.closeTab(id);
+        break;
+      }
+    }
+  } catch (error) {
+    console.error("Tab action failed:", error);
+  }
+});
+
+window.arcaneWindow.onUpdateTabs(renderTabs);
+
 window.arcaneWindow
   .getTabList()
   .then((tabs) => {
