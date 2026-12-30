@@ -63,53 +63,125 @@ newTabButton?.addEventListener('click', async () => {
   }
 });
 
-const tabsContainer = document.querySelector<HTMLUListElement>(".tabs");
-const renderTabs = (tabs: ArcaneTabInfo[]): void => {
-  if (!tabsContainer) return;
-  const fragment = document.createDocumentFragment();
-  
-  for (const tab of tabs) {
-    const tabElement = document.createElement("li");
-    tabElement.className = tab.active? "tab is-active" : "tab";
-    
-    const mainButton = document.createElement("button");
-    mainButton.type = "button";
-    mainButton.className = "tab-main";
-    mainButton.dataset.action = "switch";
-    mainButton.dataset.tabId = String(tab.id);
-    mainButton.title = tab.url;
-    const title = document.createElement("span");
-    title.className = "tab-title";
-    title.textContent = tab.title || tab.url || "Untitled";
+type FaviconLoadState = 'pending' | 'loaded' | 'failed';
+const faviconLoadStates = new Map<string, FaviconLoadState>();
+let latestTabSnapshot: ArcaneTabInfo[] = [];
 
-    if (tab.favicon){
-      const favicon = document.createElement("img");
-      favicon.className = "fav";
-      favicon.alt = "";
-      favicon.referrerPolicy = "no-referrer";
-      favicon.src = tab.favicon;
-      
-      favicon.addEventListener("error", () => {
-        favicon.remove();
-      }, { once: true });
-      
-      mainButton.appendChild(favicon);
+const preloadFavicon = (url: string): void => {
+  if (faviconLoadStates.has(url)) return;
+  faviconLoadStates.set(url, 'pending');
+  const image = new Image();
+  image.referrerPolicy = 'no-referrer';
+  image.onload = () => {
+    faviconLoadStates.set(url, 'loaded');
+    renderTabs(latestTabSnapshot);
+  }
+  image.onerror = () => {
+    faviconLoadStates.set(url, 'failed');
+    renderTabs(latestTabSnapshot);
+  }
+  image.src = url;
+}
+
+const tabsContainer = document.querySelector<HTMLUListElement>(".tabs");
+function renderTabs(tabs: ArcaneTabInfo[]): void {
+  if (!tabsContainer) return;
+
+  latestTabSnapshot = tabs;
+
+  const fragment = document.createDocumentFragment();
+
+  for (const tab of tabs) {
+    const tabElement = document.createElement('li');
+    tabElement.className = tab.active ? 'tab is-active' : 'tab';
+
+    const mainButton = document.createElement('button');
+    mainButton.type = 'button';
+    mainButton.className = 'tab-main';
+    mainButton.dataset.action = 'switch';
+    mainButton.dataset.tabId = String(tab.id);
+
+    // Determine whether the favicon is ready for presentation.
+    let waitingForFavicon = false;
+
+    if (tab.loadingState === 'loaded' && tab.favicon) {
+      const faviconState = faviconLoadStates.get(tab.favicon);
+
+      if (!faviconState) {
+        preloadFavicon(tab.favicon);
+        waitingForFavicon = true;
+      } else if (faviconState === 'pending') {
+        waitingForFavicon = true;
+      }
     }
 
-    mainButton.appendChild(title);
+    const shouldShowLoading =
+      tab.loadingState === 'loading' || waitingForFavicon;
 
-    const actions = document.createElement("div");
-    actions.className = "tab-actions";
+    if (shouldShowLoading) {
+      mainButton.title = 'Loading...';
 
-    const closeButton = document.createElement("button");
-    closeButton.type = "button";
-    closeButton.dataset.action = "close";
+      const status = document.createElement('span');
+      status.className = 'tab-status is-loading';
+      status.setAttribute('aria-hidden', 'true');
+
+      const title = document.createElement('span');
+      title.className = 'tab-title';
+      title.textContent = 'Loading...';
+
+      mainButton.append(status, title);
+
+    } else if (tab.loadingState === 'failed') {
+      mainButton.title = `Failed to load: ${tab.url}`;
+
+      const status = document.createElement('span');
+      status.className = 'tab-status is-failed';
+      status.setAttribute('aria-hidden', 'true');
+      status.textContent = '!';
+
+      const title = document.createElement('span');
+      title.className = 'tab-title';
+      title.textContent = 'Failed to load';
+
+      mainButton.append(status, title);
+
+    } else {
+      mainButton.title = tab.url;
+
+      if (
+        tab.favicon &&
+        faviconLoadStates.get(tab.favicon) === 'loaded'
+      ) {
+        const favicon = document.createElement('img');
+        favicon.className = 'fav';
+        favicon.alt = '';
+        favicon.referrerPolicy = 'no-referrer';
+        favicon.src = tab.favicon;
+
+        mainButton.appendChild(favicon);
+      }
+
+      const title = document.createElement('span');
+      title.className = 'tab-title';
+      title.textContent = tab.title || tab.url || 'Untitled';
+
+      mainButton.appendChild(title);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'tab-actions';
+
+    const closeButton = document.createElement('button');
+    closeButton.type = 'button';
+    closeButton.dataset.action = 'close';
     closeButton.dataset.tabId = String(tab.id);
+
     closeButton.setAttribute(
-      "aria-label",
-      `Close ${tab.title || "tab"}`
+      'aria-label',
+      `Close ${tab.loadingState === 'loaded' ? tab.title : 'tab'}`
     );
-    closeButton.textContent = "×";
+
+    closeButton.textContent = '×';
 
     actions.appendChild(closeButton);
 
@@ -118,7 +190,7 @@ const renderTabs = (tabs: ArcaneTabInfo[]): void => {
   }
 
   tabsContainer.replaceChildren(fragment);
-};
+}
 
 tabsContainer?.addEventListener("click", async (event) => {
   const target = event.target;

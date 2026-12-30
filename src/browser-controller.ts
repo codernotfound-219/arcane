@@ -94,7 +94,8 @@ export default class BrowserController {
         title: tab.title,
         url: tab.url,
         active: id === this.activeTabId,
-        favicon: tab.favicon
+        favicon: tab.favicon,
+        loadingState: tab.loadingState
       }
     });
   }

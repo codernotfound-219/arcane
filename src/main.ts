@@ -57,7 +57,7 @@ function createMainWindow(): void {
     },
   });
   window.contentView.addChildView(sidebar);
-  
+
   const sendTabList = (tabs: TabInfo[]): void => {
     if (sidebar.webContents.isDestroyed()) return;
     sidebar.webContents.send('browser:update-tabs', tabs);
@@ -118,6 +118,9 @@ function createMainWindow(): void {
     browserController.updateViewportBounds(bounds);
     if (!initialTabCreated) {
       const id = browserController.createTab('https://google.com');
+      // Testing
+      // browserController.createTab('https://this-definitely-doesnotexist-for-skdjh.com');
+      // browserController.createTab('https://example.com');
       if (id !== null) {
         initialTabCreated = true;
         publishTabList();
