@@ -19,6 +19,7 @@ declare global {
       switchTab: (id: number) => Promise<boolean>;
       closeTab: (id: number) => Promise<boolean>;
       getTabList: () => Promise<ArcaneTabInfo[] | null>;
+      navigate: (url: string) => Promise<boolean>;
       onUpdateTabs: (callback: (tabs: ArcaneTabInfo[]) => void) => () => void;
     };
   }

@@ -1,5 +1,5 @@
 import { BaseWindow, type Rectangle} from 'electron'
-import Tab from './Tab'
+import Tab from './tab'
 import type { TabInfo } from './shared/tab-info'
 
 export default class BrowserController {
@@ -49,6 +49,20 @@ export default class BrowserController {
     switchToTab.activate()
     this.activeTabId = id
     return true
+  }
+
+  navigateActiveTab(url: string): boolean {
+    if (this.activeTabId === null) {
+      console.warn('No active tab to navigate');
+      return false;
+    }
+    const activeTab = this.tabs.find( tab => tab.getId() === this.activeTabId );
+    if (!activeTab) {
+      console.warn('Active tab not found');
+      return false;
+    }
+    activeTab.navigate(url);
+    return true;
   }
 
   createTab(url: string): number | null {

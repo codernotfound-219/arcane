@@ -31,6 +31,31 @@ function isRectangle(value: unknown): value is Rectangle {
   );
 }
 
+// This function normalizes a valid url text. If invalid it rejects it
+function normalizeHttpURL(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const input = value.trim();
+  if (!input || /\s/.test(input)) return null;
+  
+  let candidate: string;
+  if (/^https?:\/\//i.test(input)) {
+    candidate = input;
+  } else {
+    const looksLikeHostPort = /^[^/?#\s]+:\d+(?:[/?#]|$)/.test(input); // allows localhost
+    const hasExplicitScheme = /^[a-zA-Z][a-zA-Z\d+.-]*:/.test(input);   // to reject file: or data:
+    if (hasExplicitScheme && !looksLikeHostPort) return null;
+    candidate = `https://${input}`;
+  }
+
+  try {
+    const url = new URL(candidate);
+    if ( (url.protocol !== 'http:' && url.protocol !== 'https:') || !url.hostname ) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
 function createMainWindow(): void {
   const window = new BaseWindow({
     width: 1000,
@@ -149,6 +174,15 @@ function createMainWindow(): void {
     if (!isTrustedUI(event)) return null;
     return browserController.getTabList();
   }
+  const handleNavigate = (event: IpcMainInvokeEvent, input: unknown): boolean => {
+    if (!isTrustedUI(event)) return false;
+    const url = normalizeHttpURL(input);
+    if (url === null) {
+      console.warn('Invalid navigation input:', input);
+      return false;
+    }
+    return browserController.navigateActiveTab(url);
+  }
 
   ipcMain.on('window:close', handleClose);
   ipcMain.on('window:minimize', handleMinimize);
@@ -158,6 +192,7 @@ function createMainWindow(): void {
   ipcMain.handle('browser:switch-tab', handleSwitchTab);
   ipcMain.handle('browser:close-tab', handleCloseTab);
   ipcMain.handle('browser:get-tab-list', handleGetTabList);
+  ipcMain.handle('browser:navigate', handleNavigate);
 
   window.on('closed', () => {
     ipcMain.removeListener('window:close', handleClose);
@@ -168,6 +203,7 @@ function createMainWindow(): void {
     ipcMain.removeHandler('browser:switch-tab');
     ipcMain.removeHandler('browser:close-tab');
     ipcMain.removeHandler('browser:get-tab-list');
+    ipcMain.removeHandler('browser:navigate');
     browserController.destroy();
     sidebar.webContents.close();
   })

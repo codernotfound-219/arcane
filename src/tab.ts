@@ -167,6 +167,12 @@ export default class Tab {
   hide(): void {
     this.tabView.setVisible(false)
   }
+  
+  navigate(url: string): void {
+    void this.contents.loadURL(url).catch((error: unknown) => {
+      console.error(`[TAB ${this.id}] Naviation Failed:`, error);
+    });
+  }
 
   activate(): void {
     this.tabView.setVisible(true)

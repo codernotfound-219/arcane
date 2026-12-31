@@ -44,6 +44,10 @@ contextBridge.exposeInMainWorld('arcaneWindow', {
     return ipcRenderer.invoke('browser:get-tab-list');
   },
   
+  navigate: (url: string): Promise<boolean> => {
+    return ipcRenderer.invoke('browser:navigate', url);
+  },
+  
   onUpdateTabs: (callback: (tabs: TabInfo[]) => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent, tabs: TabInfo[]) => { callback(tabs); }
     ipcRenderer.on('browser:update-tabs', listener);

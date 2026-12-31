@@ -48,8 +48,53 @@ if (viewport) {
   reportViewportBounds();
 }
 
-const newTabButton = document.querySelector<HTMLButtonElement>('.new-tab');
+let latestTabSnapshot: ArcaneTabInfo[] = [];
+let pendingNavigation: {
+  tabId: number;
+  input: string;
+} | null = null;
 
+const omniboxInput = document.querySelector<HTMLInputElement>(".omnibox input");
+let isEditingOmnibox = false;
+
+omniboxInput?.addEventListener("focus", () => {
+  isEditingOmnibox = true;
+});
+omniboxInput?.addEventListener("input", () => {
+  isEditingOmnibox = true;
+});
+omniboxInput?.addEventListener("keydown", async (event) => {
+  if (event.key !== "Enter" || event.isComposing) return;
+  event.preventDefault();
+
+  const input = omniboxInput.value.trim();
+  if (!input) return;
+
+  try {
+    isEditingOmnibox = false;
+    const activeTab = latestTabSnapshot.find(tab => tab.active);
+    if (!activeTab) {
+      console.warn('No active tab!');
+      return;
+    }
+    pendingNavigation = {
+      tabId: activeTab.id,
+      input
+    };
+    const accepted = await window.arcaneWindow.navigate(input);
+    if (!accepted) {
+      pendingNavigation = null;
+      syncOmnibox(latestTabSnapshot);
+      console.warn("Navigation request rejected:", input);
+    }
+  } catch (error) {
+    pendingNavigation = null;
+    syncOmnibox(latestTabSnapshot);
+    console.error("Navigation request failed:", error);
+  }
+});
+
+const newTabButton = document.querySelector<HTMLButtonElement>('.new-tab');
 newTabButton?.addEventListener('click', async () => {
   try {
     const id = await window.arcaneWindow.createTab();
@@ -65,7 +110,37 @@ newTabButton?.addEventListener('click', async () => {
 
 type FaviconLoadState = 'pending' | 'loaded' | 'failed';
 const faviconLoadStates = new Map<string, FaviconLoadState>();
-let latestTabSnapshot: ArcaneTabInfo[] = [];
+
+const syncOmnibox = (tabs: ArcaneTabInfo[]): void => {
+  if (!omniboxInput || isEditingOmnibox) return;
+  const activeTab = tabs.find(tab => tab.active);
+  if (!activeTab) {
+    omniboxInput.value = "";
+    return;
+  }
+  const pending = pendingNavigation;
+
+  if (pending !== null && pending.tabId === activeTab.id) {
+    if (activeTab.loadingState === "loading") {
+      omniboxInput.value = pending.input;
+      return;
+    }
+
+    if (activeTab.loadingState === "failed") {
+      omniboxInput.value = pending.input;
+      pendingNavigation = null;
+      return;
+    }
+
+    pendingNavigation = null;
+  }
+  omniboxInput.value = activeTab.url;
+}
+
+omniboxInput?.addEventListener("blur", () => {
+  isEditingOmnibox = false;
+  syncOmnibox(latestTabSnapshot);
+});
 
 const preloadFavicon = (url: string): void => {
   if (faviconLoadStates.has(url)) return;
@@ -88,6 +163,7 @@ function renderTabs(tabs: ArcaneTabInfo[]): void {
   if (!tabsContainer) return;
 
   latestTabSnapshot = tabs;
+  syncOmnibox(tabs);
 
   const fragment = document.createDocumentFragment();
 
