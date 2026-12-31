@@ -10,6 +10,7 @@ import {
 
 import { join } from 'node:path';
 import BrowserController from './browser-controller';
+import { resolveNavigationInput } from './navigation/resolve-input';
 import type { TabInfo } from './shared/tab-info';
 
 function isRectangle(value: unknown): value is Rectangle {
@@ -29,31 +30,6 @@ function isRectangle(value: unknown): value is Rectangle {
     Number.isFinite(bounds.height) &&
     bounds.height > 0
   );
-}
-
-// This function normalizes a valid url text. If invalid it rejects it
-function normalizeHttpURL(value: unknown): string | null {
-  if (typeof value !== 'string') return null;
-  const input = value.trim();
-  if (!input || /\s/.test(input)) return null;
-  
-  let candidate: string;
-  if (/^https?:\/\//i.test(input)) {
-    candidate = input;
-  } else {
-    const looksLikeHostPort = /^[^/?#\s]+:\d+(?:[/?#]|$)/.test(input); // allows localhost
-    const hasExplicitScheme = /^[a-zA-Z][a-zA-Z\d+.-]*:/.test(input);   // to reject file: or data:
-    if (hasExplicitScheme && !looksLikeHostPort) return null;
-    candidate = `https://${input}`;
-  }
-
-  try {
-    const url = new URL(candidate);
-    if ( (url.protocol !== 'http:' && url.protocol !== 'https:') || !url.hostname ) return null;
-    return url.href;
-  } catch {
-    return null;
-  }
 }
 
 function createMainWindow(): void {
@@ -176,12 +152,12 @@ function createMainWindow(): void {
   }
   const handleNavigate = (event: IpcMainInvokeEvent, input: unknown): boolean => {
     if (!isTrustedUI(event)) return false;
-    const url = normalizeHttpURL(input);
-    if (url === null) {
+    const intent = resolveNavigationInput(input);
+    if (intent === null) {
       console.warn('Invalid navigation input:', input);
       return false;
     }
-    return browserController.navigateActiveTab(url);
+    return browserController.navigateActiveTab(intent.url);
   }
 
   ipcMain.on('window:close', handleClose);
